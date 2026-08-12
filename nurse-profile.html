@@ -1,0 +1,444 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NC Hub — My Professional Profile</title>
+<style>
+  :root {
+    --primary: #1a5276; --primary-light: #2980b9; --accent: #e74c3c;
+    --accent-amber: #f39c12; --success: #27ae60; --bg: #f4f6f9;
+    --card-bg: #fff; --border: #dce3ea; --text: #2c3e50; --text-muted: #7f8c8d;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06); --radius: 10px; --radius-sm: 6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+
+  .topnav{
+    background:var(--primary);color:#fff;padding:0 24px;height:56px;
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  .topnav .logo{font-size:18px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+  .topnav .logo span{color:rgba(255,255,255,.7);font-weight:400;font-size:13px}
+  .topnav .user-area{display:flex;align-items:center;gap:10px;font-size:14px}
+  .topnav .user-area img{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .notif-bell{position:relative;cursor:pointer;font-size:18px}
+  .notif-bell .dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--accent);border-radius:50%}
+
+  .main{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:20px 24px 30px}
+  @media(max-width:960px){.main{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--card-bg);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .card-header{
+    padding:14px 20px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .card-header h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .card-header .badge{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:700}
+  .badge-warn{background:#fdebd0;color:#b9770e}
+  .badge-danger{background:#fadbd8;color:#c0392b}
+  .badge-ok{background:#d5f5e3;color:#1e8449}
+  .card-body{padding:16px 20px}
+
+  /* Profile Header */
+  .profile-hero{
+    display:flex;align-items:center;gap:18px;padding:20px 24px;
+    background:linear-gradient(135deg,#1a5276,#2980b9);color:#fff;
+  }
+  .profile-hero .avatar{
+    width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+    border:3px solid rgba(255,255,255,.4);flex-shrink:0;
+  }
+  .profile-hero .info h2{font-size:20px;font-weight:700}
+  .profile-hero .info .meta{font-size:13px;opacity:.85}
+  .profile-hero .nesting-tag{
+    margin-top:4px;display:inline-block;background:rgba(255,255,255,.2);
+    padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;
+  }
+
+  /* Stat mini cards */
+  .stat-minis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 24px}
+  .stat-mini{text-align:center;padding:10px 6px;background:#f8fafc;border-radius:var(--radius-sm)}
+  .stat-mini .num{font-size:22px;font-weight:700;line-height:1.2}
+  .stat-mini .label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
+  .clr-blue{color:var(--primary-light)}
+  .clr-green{color:var(--success)}
+  .clr-red{color:var(--accent)}
+  .clr-amber{color:var(--accent-amber)}
+
+  /* Radar Chart */
+  .radar-wrap{display:flex;justify-content:center;padding:10px 0}
+  .radar-wrap svg{max-width:100%}
+
+  /* Progress */
+  .prog-item{margin-bottom:12px}
+  .prog-item .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+  .prog-item .row .lbl{font-weight:600}
+  .prog-bar{height:8px;background:#e8ecf1;border-radius:4px;overflow:hidden}
+  .prog-fill{height:100%;border-radius:4px;transition:width .4s}
+  .fg-green{background:var(--success)} .fg-blue{background:var(--primary-light)}
+  .fg-amber{background:var(--accent-amber)} .fg-red{background:var(--accent)}
+
+  /* Certification countdown */
+  .cert-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 12px;background:#f8fafc;border-radius:var(--radius-sm);margin-bottom:6px;
+    font-size:13px;
+  }
+  .cert-row .name{font-weight:600}
+  .cert-row .days{font-weight:700;font-size:12px}
+  .ct-expired{background:#fef5f5}
+  .ct-danger{background:#fef9f0}
+
+  /* Timeline */
+  .timeline-item{
+    display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #edf1f5;font-size:13px;
+  }
+  .timeline-item .dot{
+    width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;
+  }
+  .timeline-item .date{color:var(--text-muted);font-size:11px;white-space:nowrap}
+  .dot-green{background:var(--success)} .dot-blue{background:var(--primary-light)} .dot-amber{background:var(--accent-amber)}
+
+  /* Career Pathway */
+  .pathway{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+  .pw-step{
+    padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;
+    background:#e8ecf1;color:var(--text-muted);
+  }
+  .pw-step.current{background:var(--primary-light);color:#fff}
+  .pw-step.target{background:#d5f5e3;color:#1e8449;border:2px dashed #27ae60}
+  .pw-arrow{color:var(--text-muted);font-size:18px}
+
+  /* Gap list */
+  .gap-item{
+    display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f5;font-size:13px;
+  }
+  .gap-item .icon{flex-shrink:0;margin-top:1px}
+  .gap-item strong{display:block}
+
+  /* Task list */
+  .task-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:var(--radius-sm);margin-bottom:4px;font-size:13px;
+    background:#f8fafc;cursor:pointer;transition:background .12s;
+  }
+  .task-item:hover{background:#eef3f8}
+  .task-item input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--primary-light)}
+  .task-item .due{font-size:11px;color:var(--text-muted);margin-left:auto;white-space:nowrap}
+  .task-item.done{opacity:.55;text-decoration:line-through}
+
+  /* Notification */
+  .notif-item{
+    padding:10px 12px;border-radius:var(--radius-sm);margin-bottom:4px;
+    font-size:12px;border-left:3px solid var(--primary-light);background:#f8fafc;
+  }
+  .notif-item.urgent{border-left-color:var(--accent);background:#fef5f5}
+  .notif-item .time{font-size:10px;color:var(--text-muted);display:block;margin-top:2px}
+
+  /* Pills */
+  .pill{display:inline-block;padding:2px 10px;border-radius:10px;font-size:10px;font-weight:700}
+  .pill-expert{background:#d5f5e3;color:#1e8449}
+  .pill-proficient{background:#d6eaf8;color:#2471a3}
+  .pill-competent{background:#fdebd0;color:#b9770e}
+  .pill-beginner{background:#fadbd8;color:#c0392b}
+  .pill-novice{background:#eaecee;color:#7f8c8d}
+
+  /* Section headings */
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">NC Hub <span>| My Professional Profile</span></div>
+  <div class="user-area">
+    <span class="notif-bell" title="3 new notifications">🔔<span class="dot"></span></span>
+    <div class="avatar" style="width:36px;height:36px;font-size:14px">👩‍⚕️</div>
+    <span>Nurul Azizah</span>
+  </div>
+</nav>
+
+<div class="main">
+  <!-- LEFT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- 1. Profile Hero -->
+    <div class="card">
+      <div class="profile-hero">
+        <div class="avatar">👩‍⚕️</div>
+        <div class="info">
+          <h2>Nurul Azizah Bte Rahman</h2>
+          <div class="meta">Staff Nurse · ICU · Ward 3A</div>
+          <div class="meta">NUR-1001 · 3 years experience</div>
+          <div class="nesting-tag">🏥 Nesting @ NUH (6 months remaining)</div>
+        </div>
+      </div>
+      <div class="stat-minis">
+        <div class="stat-mini"><div class="num clr-blue">68<span style="font-size:14px">%</span></div><div class="label">Overall Competency</div></div>
+        <div class="stat-mini"><div class="num clr-amber">75<span style="font-size:14px">%</span></div><div class="label">IDP Progress</div></div>
+        <div class="stat-mini"><div class="num clr-green">8</div><div class="label">Courses Done</div></div>
+        <div class="stat-mini"><div class="num clr-red">2</div><div class="label">Pending Tasks</div></div>
+      </div>
+    </div>
+
+    <!-- 2. Competency Radar Chart -->
+    <div class="card" id="radarCard">
+      <div class="card-header"><h3>🎯 Competency Profile</h3><span class="badge badge-warn">Proficient</span></div>
+      <div class="card-body"><div class="radar-wrap" id="radarChart"></div></div>
+    </div>
+
+    <!-- 3. Career Pathway & Gap Analysis -->
+    <div class="card">
+      <div class="card-header"><h3>🛤️ Career Pathway</h3></div>
+      <div class="card-body">
+        <div class="pathway">
+          <span class="pw-step current">Staff Nurse</span>
+          <span class="pw-arrow">→</span>
+          <span class="pw-step target">Senior Staff Nurse</span>
+          <span class="pw-arrow">→</span>
+          <span class="pw-step">Nurse Clinician</span>
+          <span class="pw-arrow">→</span>
+          <span class="pw-step">APN</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin:10px 0 4px">Gap to <strong>Senior Staff Nurse</strong> — 3 items remaining:</p>
+        <div class="gap-item"><span class="icon">🔴</span><div><strong>Leadership Competency</strong> Current: Advanced Beginner → Requires: Competent</div></div>
+        <div class="gap-item"><span class="icon">🟡</span><div><strong>ACLS Certification</strong> Not yet completed</div></div>
+        <div class="gap-item"><span class="icon">🟡</span><div><strong>Preceptorship Course</strong> Enrolled, pending verification</div></div>
+      </div>
+    </div>
+
+    <!-- 4. Learning Timeline -->
+    <div class="card">
+      <div class="card-header"><h3>📅 Professional Learning Timeline</h3></div>
+      <div class="card-body" id="timelineContainer"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Certifications -->
+    <div class="card">
+      <div class="card-header"><h3>📜 Certifications & Licences</h3><span class="badge badge-danger">1 Expiring</span></div>
+      <div class="card-body" id="certList"></div>
+    </div>
+
+    <!-- IDP Progress -->
+    <div class="card">
+      <div class="card-header"><h3>📋 Individual Development Plan</h3><span class="badge badge-warn">75%</span></div>
+      <div class="card-body" id="idpSection"></div>
+    </div>
+
+    <!-- Upcoming Training -->
+    <div class="card">
+      <div class="card-header"><h3>📆 Upcoming Training</h3></div>
+      <div class="card-body" id="upcomingTraining"></div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div class="card">
+      <div class="card-header"><h3>✅ My Tasks</h3><span class="badge badge-danger">2 Pending</span></div>
+      <div class="card-body" id="taskList"></div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card">
+      <div class="card-header"><h3>🔔 Notifications</h3><span class="badge badge-danger">3 New</span></div>
+      <div class="card-body" id="notifList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// RADAR CHART (SVG) ----------------------------------------------------
+(function(){
+  var labels = ["BLS","IV Therapy","Ventilator","Wound Care","Medication","Infection Ctrl","ECG","Leadership"];
+  var values = [1.0, 0.75, 0.5, 0.75, 1.0, 0.75, 0.25, 0.25];
+  var W = 560, H = 560, cx = 280, cy = 280, r = 140;
+
+  var svg = '<svg width="100%" height="auto" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:460px">';
+  svg += '<g transform="translate(' + cx + ',' + cy + ')">';
+
+  // Grid
+  for (var lv = 1; lv <= 5; lv++) {
+    var rr = r * (lv / 5);
+    var pts = labels.map(function(_, i) {
+      var a = Math.PI * 2 * i / labels.length - Math.PI / 2;
+      return (Math.cos(a) * rr).toFixed(1) + ',' + (Math.sin(a) * rr).toFixed(1);
+    }).join(' ');
+    var sw = lv === 5 ? 2 : 1;
+    var sc = lv === 5 ? '#dce3ea' : '#edf1f5';
+    svg += '<polygon points="' + pts + '" fill="none" stroke="' + sc + '" stroke-width="' + sw + '"/>';
+  }
+
+  // Axis
+  labels.forEach(function(_, i) {
+    var a = Math.PI * 2 * i / labels.length - Math.PI / 2;
+    svg += '<line x1="0" y1="0" x2="' + (Math.cos(a) * r).toFixed(1) + '" y2="' + (Math.sin(a) * r).toFixed(1) + '" stroke="#e8ecf1" stroke-width="1"/>';
+  });
+
+  // Level labels on top axis
+  var lvAbbr = ["N","AB","C","P","E"];
+  for (var lv = 1; lv <= 5; lv++) {
+    var rr = r * (lv / 5);
+    var xx = 0;
+    var yy = -rr - 8;
+    svg += '<text x="' + xx.toFixed(1) + '" y="' + yy.toFixed(1) + '" text-anchor="middle" font-size="9" fill="#b0b8c1" font-weight="600">' + lvAbbr[lv - 1] + '</text>';
+  }
+
+  // Data polygon
+  var pts = values.map(function(v, i) {
+    var a = Math.PI * 2 * i / labels.length - Math.PI / 2;
+    return (Math.cos(a) * r * v).toFixed(1) + ',' + (Math.sin(a) * r * v).toFixed(1);
+  });
+  svg += '<polygon points="' + pts.join(' ') + '" fill="rgba(41,128,185,0.15)" stroke="#2980b9" stroke-width="2.5" stroke-linejoin="round"/>';
+
+  // Data dots
+  values.forEach(function(v, i) {
+    var a = Math.PI * 2 * i / labels.length - Math.PI / 2;
+    svg += '<circle cx="' + (Math.cos(a) * r * v).toFixed(1) + '" cy="' + (Math.sin(a) * r * v).toFixed(1) + '" r="5" fill="#fff" stroke="#2980b9" stroke-width="2"/>';
+  });
+
+  // Competency labels with generous padding
+  labels.forEach(function(l, i) {
+    var a = Math.PI * 2 * i / labels.length - Math.PI / 2;
+    var lr = r + 46;
+    var x = (Math.cos(a) * lr).toFixed(1);
+    var y = (Math.sin(a) * lr).toFixed(1);
+    var cosA = Math.cos(a);
+    var sinA = Math.sin(a);
+
+    var anchor = 'middle';
+    if (cosA > 0.15) anchor = 'start';
+    else if (cosA < -0.15) anchor = 'end';
+
+    var dy = 5;
+    if (sinA > 0.25) dy = 7;
+    else if (sinA < -0.25) dy = 3;
+
+    svg += '<text x="' + x + '" y="' + y + '" dy="' + dy + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="#2c3e50">' + l + '</text>';
+  });
+
+  svg += '</g></svg>';
+  document.getElementById("radarChart").innerHTML = svg;
+})();
+
+// ── CERTIFICATIONS ────────────────────────────────
+const certs=[
+  {name:"BLS Provider",expiry:-15,renewal:"Every 2 years"},
+  {name:"SNB Practising Certificate",expiry:287,renewal:"Annual"},
+  {name:"IV Cannulation Cert",expiry:142,renewal:"Every 3 years"},
+  {name:"Medication Safety",expiry:45,renewal:"Every 2 years"},
+];
+(function(){
+  let html="";
+  certs.forEach(c=>{
+    let cls="",label="";
+    if(c.expiry<0){cls="ct-expired";label=`<span style="color:#c0392b">⚠ EXPIRED</span>`}
+    else if(c.expiry<=30){cls="ct-danger";label=`<span style="color:#e74c3c">⏰ ${c.expiry} days</span>`}
+    else if(c.expiry<=90){cls="ct-danger";label=`<span style="color:#f39c12">${c.expiry} days</span>`}
+    else{label=`<span style="color:#27ae60">${c.expiry} days ✓</span>`}
+    html+=`<div class="cert-row ${cls}">
+      <div><span class="name">${c.name}</span><br><span style="font-size:11px;color:var(--text-muted)">${c.renewal}</span></div>
+      <div class="days">${label}</div>
+    </div>`;
+  });
+  document.getElementById("certList").innerHTML=html;
+})();
+
+// ── IDP ──────────────────────────────────────────
+(function(){
+  const goals=[
+    {label:"Complete ACLS Certification",pct:20,color:"fg-amber"},
+    {label:"Achieve Competent in Leadership",pct:55,color:"fg-blue"},
+    {label:"Preceptorship Training",pct:90,color:"fg-green"},
+    {label:"Ventilator Competency → Competent",pct:40,color:"fg-amber"},
+  ];
+  let html=`<div class="prog-item"><div class="row"><span class="lbl">Overall IDP Progress</span><span>75%</span></div><div class="prog-bar"><div class="prog-fill fg-blue" style="width:75%"></div></div></div>
+  <div class="section-title" style="margin-top:12px">Goals</div>`;
+  goals.forEach(g=>{
+    html+=`<div class="prog-item"><div class="row"><span class="lbl">${g.label}</span><span>${g.pct}%</span></div><div class="prog-bar"><div class="prog-fill ${g.color}" style="width:${g.pct}%"></div></div></div>`;
+  });
+  html+=`<div style="margin-top:8px;font-size:12px;color:var(--text-muted)">Next review: <strong>15 Sep 2026</strong></div>`;
+  document.getElementById("idpSection").innerHTML=html;
+})();
+
+// ── TIMELINE ──────────────────────────────────────
+(function(){
+  const events=[
+    {dot:"dot-green",date:"Aug 2026",text:"Completed Infection Prevention & Control course (eLearn)"},
+    {dot:"dot-blue",date:"Jul 2026",text:"Achieved Proficient in Medication Administration — verified by Preceptor"},
+    {dot:"dot-green",date:"Jun 2026",text:"Completed Advanced Wound Management workshop"},
+    {dot:"dot-amber",date:"May 2026",text:"Enrolled in Preceptorship Training programme"},
+    {dot:"dot-blue",date:"Mar 2026",text:"Achieved Competent in IV Therapy — OSCE assessment passed"},
+    {dot:"dot-green",date:"Jan 2026",text:"BLS Provider re-certification completed"},
+  ];
+  let html="";
+  events.forEach(e=>{
+    html+=`<div class="timeline-item"><div class="dot ${e.dot}"></div><div><span class="date">${e.date}</span> ${e.text}</div></div>`;
+  });
+  document.getElementById("timelineContainer").innerHTML=html;
+})();
+
+// ── UPCOMING TRAINING ─────────────────────────────
+(function(){
+  const trainings=[
+    {name:"ACLS Provider Course",date:"22 Aug 2026",loc:"TGCH Simulation Centre"},
+    {name:"Ventilator Care Refresher",date:"05 Sep 2026",loc:"eLearn Online"},
+    {name:"Clinical Teaching Workshop",date:"18 Sep 2026",loc:"NUHS Auditorium"},
+  ];
+  let html="";
+  trainings.forEach(t=>{
+    html+=`<div style="padding:8px 0;border-bottom:1px solid #edf1f5;font-size:13px">
+      <strong>${t.name}</strong><br>
+      <span style="color:var(--text-muted);font-size:11px">📅 ${t.date} · 📍 ${t.loc}</span>
+    </div>`;
+  });
+  document.getElementById("upcomingTraining").innerHTML=html;
+})();
+
+// ── TASKS ────────────────────────────────────────
+(function(){
+  const tasks=[
+    {text:"Complete ACLS e-learning pre-module",due:"Due: 18 Aug","done":false},
+    {text:"Submit BLS re-certification evidence",due:"Overdue",done:false,urgent:true},
+    {text:"Sign off competency verification with Preceptor",due:"Due: 25 Aug","done":false},
+    {text:"Review updated IDP goals for Q3",due:"Done","done":true},
+    {text:"Upload OSCE assessment results",due:"Done","done":true},
+  ];
+  let html="";
+  tasks.forEach((t,i)=>{
+    html+=`<div class="task-item ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="this.parentElement.classList.toggle('done',this.checked)">
+      <span>${t.text}</span>
+      <span class="due" style="color:${t.urgent?'var(--accent)':'var(--text-muted)'}">${t.due}</span>
+    </div>`;
+  });
+  document.getElementById("taskList").innerHTML=html;
+})();
+
+// ── NOTIFICATIONS ────────────────────────────────
+(function(){
+  const notifs=[
+    {text:"Your BLS certification has <strong>expired</strong>. Renew immediately.",time:"2 hours ago",urgent:true},
+    {text:"Preceptor has signed off your Medication competency — status updated to <strong>Proficient</strong>.",time:"1 day ago"},
+    {text:"New course recommendation: <strong>Stroke Care Certification</strong> based on your career pathway.",time:"3 days ago"},
+    {text:"IDP review meeting scheduled with Nurse Manager Lim on <strong>15 Sep 2026</strong>.",time:"5 days ago"},
+  ];
+  let html="";
+  notifs.forEach(n=>{
+    html+=`<div class="notif-item ${n.urgent?'urgent':''}">
+      ${n.text}<span class="time">${n.time}</span>
+    </div>`;
+  });
+  document.getElementById("notifList").innerHTML=html;
+})();
+</script>
+</body>
+</html>

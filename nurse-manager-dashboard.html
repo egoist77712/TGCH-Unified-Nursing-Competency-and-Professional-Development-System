@@ -1,0 +1,685 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NC Hub — Nurse Manager Dashboard</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #2980b9;
+    --accent: #e74c3c;
+    --accent-amber: #f39c12;
+    --success: #27ae60;
+    --bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --border: #dce3ea;
+    --text: #2c3e50;
+    --text-muted: #7f8c8d;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+    --radius: 8px;
+    --radius-sm: 4px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Top Nav */
+  .topnav {
+    background: var(--primary);
+    color: #fff;
+    padding: 0 24px;
+    height: 56px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .topnav .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; display: flex; align-items: center; gap: 10px; }
+  .topnav .logo span { color: rgba(255,255,255,0.7); font-weight: 400; font-size: 13px; }
+  .topnav .user-area { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+  .topnav .user-area .badge { background: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+
+  /* Stats Row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 20px 24px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stat-card .icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .stat-card .info .num { font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .stat-card .info .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .icon-blue { background: #d6eaf8; color: var(--primary-light); }
+  .icon-green { background: #d5f5e3; color: var(--success); }
+  .icon-red { background: #fadbd8; color: var(--accent); }
+  .icon-amber { background: #fdebd0; color: var(--accent-amber); }
+
+  /* Main Layout */
+  .main {
+    padding: 0 24px 24px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  /* Filters Bar */
+  .filters-bar {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap;
+  }
+  .filters-bar label { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .filters-bar select, .filters-bar input {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .filters-bar select:focus, .filters-bar input:focus { border-color: var(--primary-light); }
+  .filters-bar .spacer { flex: 1; }
+  .btn {
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-primary { background: var(--primary-light); color: #fff; }
+  .btn-primary:hover { background: #2471a3; }
+  .btn-outline { background: #fff; color: var(--primary-light); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f0f3f7; }
+
+  /* Panel / Card */
+  .panel {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-header h2 { font-size: 15px; font-weight: 700; }
+  .panel-header .sub { font-size: 12px; color: var(--text-muted); }
+
+  /* Tab Nav */
+  .tab-nav { display: flex; gap: 0; border-bottom: 2px solid var(--border); padding: 0 20px; }
+  .tab-nav button {
+    padding: 10px 18px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    font-family: inherit;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-nav button.active { color: var(--primary-light); border-bottom-color: var(--primary-light); }
+  .tab-nav button:hover { color: var(--primary); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: #f8fafc;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    position: sticky; top: 0; z-index: 2;
+  }
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #edf1f5;
+    vertical-align: middle;
+  }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover { background: #f8fafd; }
+  tbody tr.row-expired { background: #fef5f5; }
+  tbody tr.row-expired:hover { background: #fdedec; }
+
+  /* Nurse name */
+  .nurse-name { font-weight: 600; color: var(--primary); cursor: pointer; }
+  .nurse-name:hover { text-decoration: underline; }
+  .nurse-dept { font-size: 11px; color: var(--text-muted); }
+
+  /* Proficiency pill */
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .pill-expert { background: #d5f5e3; color: #1e8449; }
+  .pill-proficient { background: #d6eaf8; color: #2471a3; }
+  .pill-competent { background: #fdebd0; color: #b9770e; }
+  .pill-beginner { background: #fadbd8; color: #c0392b; }
+  .pill-novice { background: #eaecee; color: #7f8c8d; }
+
+  /* Course tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    margin: 1px 2px;
+    white-space: nowrap;
+  }
+  .tag-done { background: #d5f5e3; color: #1e8449; }
+  .tag-pending { background: #fdebd0; color: #b9770e; }
+  .tag-missing { background: #fadbd8; color: #c0392b; }
+
+  /* Expiry badge */
+  .expiry-ok { color: var(--success); font-weight: 600; }
+  .expiry-warn { color: var(--accent-amber); font-weight: 600; }
+  .expiry-danger { color: var(--accent); font-weight: 700; }
+
+  /* Expand row */
+  .expand-btn {
+    background: none; border: none;
+    cursor: pointer;
+    font-size: 14px; color: var(--text-muted);
+    transition: transform 0.2s, color 0.15s;
+    padding: 2px 6px;
+  }
+  .expand-btn:hover { color: var(--primary-light); }
+  .expand-btn.open { transform: rotate(90deg); }
+  .detail-row { display: none; }
+  .detail-row.show { display: table-row; }
+  .detail-row td {
+    background: #f8fafd;
+    padding: 16px 20px;
+    border-bottom: 2px solid var(--border);
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .detail-section h4 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-muted); margin-bottom: 8px;
+  }
+  .detail-item {
+    display: flex; justify-content: space-between;
+    padding: 4px 0; font-size: 12px;
+    border-bottom: 1px dotted #e8ecf1;
+  }
+  .detail-item .val { font-weight: 600; }
+
+  /* Progress bar mini */
+  .mini-bar {
+    height: 4px; background: #e8ecf1; border-radius: 3px; margin-top: 3px;
+    overflow: hidden;
+  }
+  .mini-bar-fill { height: 100%; border-radius: 3px; }
+  .fill-green { background: var(--success); }
+  .fill-amber { background: var(--accent-amber); }
+  .fill-red { background: var(--accent); }
+
+  /* Toggle view */
+  .view-toggle { display: flex; gap: 4px; }
+  .view-toggle button {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 12px; font-family: inherit;
+    border-radius: var(--radius-sm);
+  }
+  .view-toggle button.active { background: var(--primary-light); color: #fff; border-color: var(--primary-light); }
+
+  @media (max-width: 1100px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .detail-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 680px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .filters-bar { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="logo">
+    NC Hub <span>| Nurse Manager Console</span>
+  </div>
+  <div class="user-area">
+    <span>👩‍⚕️ Sr. Nurse Mgr. Lim Mei Ling</span>
+    <span class="badge">Ward 3A · ICU</span>
+  </div>
+</nav>
+
+<!-- Summary Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="icon icon-blue">👥</div>
+    <div class="info">
+      <div class="num" id="totalNurses">24</div>
+      <div class="label">Team Members</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="icon icon-green">✅</div>
+    <div class="info">
+      <div class="num" id="competencyCoverage">76</div>
+      <div class="label">Competency Coverage %</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="icon icon-red">⚠️</div>
+    <div class="info">
+      <div class="num" id="expiringSoon">5</div>
+      <div class="label">Certs Expiring ≤30 Days</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="icon icon-amber">📋</div>
+    <div class="info">
+      <div class="num" id="pendingVerif">8</div>
+      <div class="label">Pending Verifications</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <label>Department</label>
+    <select id="filterDept">
+      <option value="all">All Departments</option>
+      <option value="ICU">ICU</option>
+      <option value="General Ward">General Ward</option>
+      <option value="Paediatrics">Paediatrics</option>
+      <option value="A&E">A&E</option>
+      <option value="Operating Theatre">Operating Theatre</option>
+    </select>
+    <label>Role</label>
+    <select id="filterRole">
+      <option value="all">All Roles</option>
+      <option value="Staff Nurse">Staff Nurse</option>
+      <option value="Senior Staff Nurse">Senior Staff Nurse</option>
+      <option value="Nurse Clinician">Nurse Clinician</option>
+      <option value="APN">Advanced Practice Nurse</option>
+    </select>
+    <label>Competency</label>
+    <select id="filterCompetency">
+      <option value="all">All Competencies</option>
+      <option value="BLS">BLS / Resuscitation</option>
+      <option value="IV Therapy">IV Cannulation & Therapy</option>
+      <option value="Ventilator">Ventilator Management</option>
+      <option value="Wound Care">Wound Care</option>
+      <option value="Medication">Medication Administration</option>
+      <option value="Infection">Infection Control</option>
+      <option value="ECG">ECG Interpretation</option>
+      <option value="Leadership">Clinical Leadership</option>
+    </select>
+    <span class="spacer"></span>
+    <input type="text" id="searchInput" placeholder="🔍 Search nurse name..." style="width:200px;">
+    <button class="btn btn-outline" onclick="resetFilters()">Reset</button>
+    <button class="btn btn-primary" onclick="exportTable()">📥 Export CSV</button>
+  </div>
+
+  <!-- Tabbed Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Team Competency Matrix</h2>
+        <span class="sub">Showing <strong id="showingCount">24</strong> nurses</span>
+      </div>
+      <div class="view-toggle">
+        <button class="active" onclick="switchView('detail', this)">📋 Detail</button>
+        <button onclick="switchView('matrix', this)">🔲 Matrix</button>
+      </div>
+    </div>
+
+    <!-- Detail Table View -->
+    <div id="viewDetail">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>▸</th>
+              <th>Nurse</th>
+              <th>Role / Grade</th>
+              <th>Department</th>
+              <th>BLS</th>
+              <th>IV Therapy</th>
+              <th>Ventilator</th>
+              <th>Wound Care</th>
+              <th>Medication</th>
+              <th>Infection Ctrl</th>
+              <th>ECG</th>
+              <th>Leadership</th>
+              <th>Courses Done</th>
+              <th>Cert Expiry</th>
+            </tr>
+          </thead>
+          <tbody id="nurseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Matrix Heatmap View -->
+    <div id="viewMatrix" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nurse</th>
+              <th>Role</th>
+              <th>BLS</th>
+              <th>IV Therapy</th>
+              <th>Ventilator</th>
+              <th>Wound Care</th>
+              <th>Medication</th>
+              <th>Infection Ctrl</th>
+              <th>ECG</th>
+              <th>Leadership</th>
+              <th>Coverage</th>
+            </tr>
+          </thead>
+          <tbody id="matrixTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const proficiencyLevels = ["Novice","Advanced Beginner","Competent","Proficient","Expert"];
+const competencies = ["BLS","IV Therapy","Ventilator","Wound Care","Medication","Infection Ctrl","ECG","Leadership"];
+const departments = ["ICU","General Ward","Paediatrics","A&E","Operating Theatre"];
+const roles = ["Staff Nurse","Senior Staff Nurse","Nurse Clinician","APN"];
+
+const coursesCatalog = [
+  "BLS Provider Course", "ACLS Certification", "IV Cannulation Workshop",
+  "Ventilator Care Essentials", "Advanced Wound Management", "Medication Safety & Admin",
+  "Infection Prevention & Control", "ECG & Arrhythmia Recognition",
+  "Clinical Teaching & Preceptorship", "Quality Improvement in Nursing",
+  "Pain Management", "Palliative Care Fundamentals", "Diabetes Management",
+  "Stroke Care Certification", "Trauma Nursing Core Course"
+];
+
+function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[rand(0,arr.length-1)]; }
+function pickN(arr,n){ const s=new Set(); while(s.size<n) s.add(pick(arr)); return [...s]; }
+
+const nurseNames = [
+  "Nurul Azizah Bte Rahman","Tan Wei Jie","Siti Aisyah Binte Abdullah",
+  "Goh Li Ting","Muhammad Hafiz Bin Ismail","Rachel Chua Siew Ling",
+  "Priya D/O Rajendran","Lim Jun Hao","Chen Mei Xuan","Ng Kai Wen",
+  "Fatimah Binte Yusof","David Wong Zhen Hao","Aishah Binte Ahmad",
+  "Ong Shu Fen","Krishnan D/O Muthu","Yap Hui Min","Jasmine Kaur",
+  "Lee Chong Wei","Nur Hidayah Bte Salim","Brandon Tan Yi Kai",
+  "Teo Sock Hoon","Amirah Binte Hassan","Chong Wei Ting","Ethan Low Jun Jie"
+];
+
+function generateNurses(){
+  const nurses = [];
+  for(let i=0;i<24;i++){
+    const dept = departments[i%departments.length];
+    const role = i<2?"APN":i<6?"Nurse Clinician":i<12?"Senior Staff Nurse":"Staff Nurse";
+    const compMap = {};
+    competencies.forEach(c=>{
+      const bias = role==="APN"?3:role==="Nurse Clinician"?2:role==="Senior Staff Nurse"?1:0;
+      compMap[c] = Math.min(4, rand(0,2)+bias);
+    });
+    const doneCourses = pickN(coursesCatalog, rand(3,8));
+    const pendingCourses = pickN(coursesCatalog.filter(c=>!doneCourses.includes(c)), rand(0,3));
+    const certDays = rand(-15, 365);
+    nurses.push({
+      id: `NUR-${String(1001+i)}`,
+      name: nurseNames[i],
+      role, dept,
+      competencies: compMap,
+      coursesDone: doneCourses,
+      coursesPending: pendingCourses,
+      certExpiryDays: certDays,
+      idpProgress: rand(20,100),
+      yearsExp: rand(1,22),
+      nesting: i<4,
+    });
+  }
+  return nurses;
+}
+
+const allNurses = generateNurses();
+
+// ── RENDER ────────────────────────────────────────────
+function profLabel(lv){ return proficiencyLevels[lv]||"N/A"; }
+function pillClass(lv){
+  if(lv>=4) return "pill-expert";
+  if(lv>=3) return "pill-proficient";
+  if(lv>=2) return "pill-competent";
+  if(lv>=1) return "pill-beginner";
+  return "pill-novice";
+}
+
+function expiryHTML(days){
+  if(days<0) return `<span class="expiry-danger">⚠ Expired</span>`;
+  if(days<=30) return `<span class="expiry-danger">⏰ ${days}d</span>`;
+  if(days<=90) return `<span class="expiry-warn">${days}d</span>`;
+  return `<span class="expiry-ok">${days}d ✓</span>`;
+}
+
+function filterNurses(){
+  const dept = document.getElementById("filterDept").value;
+  const role = document.getElementById("filterRole").value;
+  const comp = document.getElementById("filterCompetency").value;
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  return allNurses.filter(n=>{
+    if(dept!=="all" && n.dept!==dept) return false;
+    if(role!=="all" && n.role!==role) return false;
+    if(comp!=="all" && n.competencies[comp]===undefined) return false;
+    if(search && !n.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+function renderDetailTable(){
+  const filtered = filterNurses();
+  document.getElementById("showingCount").textContent = filtered.length;
+  let html = "";
+  filtered.forEach((n,i)=>{
+    const expired = n.certExpiryDays < 0;
+    const warn = n.certExpiryDays <= 30 && n.certExpiryDays >= 0;
+    html += `<tr class="${expired?'row-expired':(warn?'row-warn':'')}">
+      <td><button class="expand-btn" onclick="toggleDetail(${i})" id="expBtn${i}">▶</button></td>
+      <td>
+        <div class="nurse-name" onclick="toggleDetail(${i})">${n.name}</div>
+        <div class="nurse-dept">${n.dept} · ${n.yearsExp} yrs</div>
+      </td>
+      <td><strong>${n.role}</strong>${n.nesting?' <span style="font-size:10px;background:#e8daef;color:#7d3c98;padding:1px 6px;border-radius:8px;">Nesting</span>':''}</td>
+      <td>${n.dept}</td>`;
+    competencies.forEach(c=>{
+      const lv = n.competencies[c]||0;
+      html += `<td><span class="pill ${pillClass(lv)}">${profLabel(lv)}</span></td>`;
+    });
+    html += `<td>
+      <span class="tag tag-done">${n.coursesDone.length} done</span>
+      ${n.coursesPending.length>0?`<span class="tag tag-pending">${n.coursesPending.length} pending</span>`:''}
+    </td>`;
+    html += `<td>${expiryHTML(n.certExpiryDays)}</td></tr>`;
+
+    // Expandable detail row
+    html += `<tr class="detail-row" id="detailRow${i}">
+      <td colspan="15">
+        <div class="detail-grid">
+          <div class="detail-section">
+            <h4>📚 Courses Completed</h4>
+            ${n.coursesDone.map(c=>`<div class="detail-item"><span>✓ ${c}</span><span class="val"></span></div>`).join('')}
+            ${n.coursesPending.map(c=>`<div class="detail-item"><span style="color:#b9770e;">○ ${c}</span><span class="val" style="color:#b9770e;">Pending</span></div>`).join('')}
+          </div>
+          <div class="detail-section">
+            <h4>📊 Competency Breakdown</h4>
+            ${competencies.map(c=>{
+              const lv=n.competencies[c]||0;
+              return `<div class="detail-item">
+                <span>${c}</span><span class="val"><span class="pill ${pillClass(lv)}">${profLabel(lv)}</span></span>
+                <div class="mini-bar"><div class="mini-bar-fill ${lv>=3?'fill-green':lv>=2?'fill-amber':'fill-red'}" style="width:${(lv/4)*100}%"></div></div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="detail-section">
+            <h4>📋 IDP & Certifications</h4>
+            <div class="detail-item"><span>IDP Progress</span><span class="val">${n.idpProgress}%</span></div>
+            <div class="mini-bar"><div class="mini-bar-fill fill-green" style="width:${n.idpProgress}%"></div></div>
+            <div class="detail-item" style="margin-top:8px;"><span>BLS Certification</span><span class="val">${expiryHTML(n.certExpiryDays)}</span></div>
+            <div class="detail-item"><span>SNB Registration</span><span class="val expiry-ok">Active ✓</span></div>
+            <div class="detail-item"><span>Years of Experience</span><span class="val">${n.yearsExp} years</span></div>
+            <div class="detail-item"><span>Nesting Status</span><span class="val">${n.nesting?'Active (NUHS)':'Completed'}</span></div>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+  });
+  if(filtered.length===0){
+    html += `<tr><td colspan="15" style="text-align:center;padding:40px;color:var(--text-muted);">No nurses match the current filters.</td></tr>`;
+  }
+  document.getElementById("nurseTableBody").innerHTML = html;
+  updateStats(filtered);
+}
+
+function updateStats(filtered){
+  const total = filtered.length;
+  const coverage = filtered.length>0
+    ? Math.round(filtered.reduce((s,n)=>s+Object.values(n.competencies).reduce((a,b)=>a+b,0),0)/(filtered.length*competencies.length*4)*100)
+    : 0;
+  const expiring = filtered.filter(n=>n.certExpiryDays<=30&&n.certExpiryDays>=0).length;
+  const expired = filtered.filter(n=>n.certExpiryDays<0).length;
+  const pending = filtered.reduce((s,n)=>s+n.coursesPending.length,0);
+  document.getElementById("totalNurses").textContent = total;
+  document.getElementById("competencyCoverage").textContent = coverage;
+  document.getElementById("expiringSoon").textContent = expiring+expired;
+  document.getElementById("pendingVerif").textContent = pending;
+}
+
+function toggleDetail(i){
+  const row = document.getElementById("detailRow"+i);
+  const btn = document.getElementById("expBtn"+i);
+  const showing = row.classList.contains("show");
+  row.classList.toggle("show", !showing);
+  btn.classList.toggle("open", !showing);
+  btn.textContent = showing?"▶":"▼";
+}
+
+// Matrix heatmap view
+function renderMatrixView(){
+  const filtered = filterNurses();
+  let html = "";
+  filtered.forEach(n=>{
+    html += `<tr>
+      <td><strong>${n.name.split(" ").slice(0,2).join(" ")}</strong><br><span style="font-size:10px;color:var(--text-muted);">${n.role}</span></td>
+      <td><span class="pill ${pillClass(Object.values(n.competencies).reduce((a,b)=>Math.max(a,b),0))}">${n.role}</span></td>`;
+    competencies.forEach(c=>{
+      const lv = n.competencies[c]||0;
+      const colors = ["#eaecee","#fadbd8","#fdebd0","#aed6f1","#a9dfbf"];
+      html += `<td style="text-align:center;">
+        <div style="width:32px;height:32px;border-radius:6px;background:${colors[lv]};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:${lv>=3?'#1e8449':lv>=2?'#b9770e':'#7f8c8d'};">
+          ${profLabel(lv).charAt(0)}
+        </div>
+      </td>`;
+    });
+    const cov = Math.round(Object.values(n.competencies).reduce((a,b)=>a+b,0)/(competencies.length*4)*100);
+    html += `<td><strong>${cov}%</strong><div class="mini-bar"><div class="mini-bar-fill ${cov>=75?'fill-green':cov>=50?'fill-amber':'fill-red'}" style="width:${cov}%"></div></div></td></tr>`;
+  });
+  document.getElementById("matrixTableBody").innerHTML = html;
+}
+
+// View switching
+let currentView = "detail";
+function switchView(view, btn){
+  document.getElementById("viewDetail").style.display = view==="detail"?"block":"none";
+  document.getElementById("viewMatrix").style.display = view==="matrix"?"block":"none";
+  document.querySelectorAll(".view-toggle button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  currentView = view;
+  if(view==="matrix") renderMatrixView();
+}
+
+// Filter handlers
+document.getElementById("filterDept").addEventListener("change", ()=>{renderDetailTable();if(currentView==="matrix")renderMatrixView();});
+document.getElementById("filterRole").addEventListener("change", ()=>{renderDetailTable();if(currentView==="matrix")renderMatrixView();});
+document.getElementById("filterCompetency").addEventListener("change", ()=>{renderDetailTable();if(currentView==="matrix")renderMatrixView();});
+document.getElementById("searchInput").addEventListener("input", ()=>{renderDetailTable();if(currentView==="matrix")renderMatrixView();});
+
+function resetFilters(){
+  document.getElementById("filterDept").value="all";
+  document.getElementById("filterRole").value="all";
+  document.getElementById("filterCompetency").value="all";
+  document.getElementById("searchInput").value="";
+  renderDetailTable();
+  if(currentView==="matrix") renderMatrixView();
+}
+
+function exportTable(){
+  const filtered = filterNurses();
+  let csv = "Name,Role,Department,"+competencies.join(",")+",Courses Done,Courses Pending,Cert Expiry (Days),IDP Progress,Years Exp,Nesting\n";
+  filtered.forEach(n=>{
+    csv += `"${n.name}","${n.role}","${n.dept}",`;
+    csv += competencies.map(c=>profLabel(n.competencies[c]||0)).join(",")+",";
+    csv += `"${n.coursesDone.join('; ')}","${n.coursesPending.join('; ')}",${n.certExpiryDays},${n.idpProgress}%,${n.yearsExp},${n.nesting?"Yes":"No"}\n`;
+  });
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `NC_Hub_Team_Competency_Matrix_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Initial render
+renderDetailTable();
+renderMatrixView();
+</script>
+</body>
+</html>

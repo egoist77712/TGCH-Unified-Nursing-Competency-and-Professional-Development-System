@@ -1,0 +1,251 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NC Hub — Nursing Administration Console</title>
+<style>
+  :root{--primary:#1a5276;--primary-light:#2980b9;--accent:#e74c3c;--accent-amber:#f39c12;--success:#27ae60;--bg:#f4f6f9;--card-bg:#fff;--border:#dce3ea;--text:#2c3e50;--text-muted:#7f8c8d;--shadow:0 1px 3px rgba(0,0,0,.06);--radius:10px;--radius-sm:6px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  .topnav{background:var(--primary);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topnav .logo{font-size:18px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+  .topnav .logo span{color:rgba(255,255,255,.7);font-weight:400;font-size:13px}
+  .topnav .user-area{display:flex;align-items:center;gap:14px;font-size:14px}
+  .topnav .badge{background:var(--accent);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+  .main{padding:20px 24px 30px;display:flex;flex-direction:column;gap:20px}
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  @media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:680px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+  .kpi-card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:12px}
+  .kpi-card .icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .kpi-card .info .num{font-size:24px;font-weight:700;line-height:1.1}
+  .kpi-card .info .label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
+  .kpi-card .info .change{font-size:11px;margin-top:2px}
+  .change-up{color:var(--success)}.change-down{color:var(--accent)}
+  .icon-blue{background:#d6eaf8;color:var(--primary-light)}.icon-green{background:#d5f5e3;color:var(--success)}
+  .icon-red{background:#fadbd8;color:var(--accent)}.icon-amber{background:#fdebd0;color:var(--accent-amber)}
+  .icon-purple{background:#e8daef;color:#7d3c98}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+  .grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+  @media(max-width:960px){.grid-2,.grid-3,.grid-2-1{grid-template-columns:1fr}}
+  .card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .card-header h3{font-size:14px;font-weight:700}
+  .card-body{padding:16px 20px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{background:#f8fafc;padding:10px 12px;text-align:left;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);border-bottom:2px solid var(--border);white-space:nowrap}
+  tbody td{padding:10px 12px;border-bottom:1px solid #edf1f5;vertical-align:middle}
+  tbody tr:hover{background:#f8fafd}tbody tr.row-bad{background:#fef5f5}tbody tr.row-bad:hover{background:#fdedec}
+  .pill{display:inline-block;padding:2px 10px;border-radius:10px;font-size:10px;font-weight:700}
+  .pill-green{background:#d5f5e3;color:#1e8449}.pill-red{background:#fadbd8;color:#c0392b}
+  .pill-amber{background:#fdebd0;color:#b9770e}.pill-blue{background:#d6eaf8;color:#2471a3}
+  .prog-bar{height:8px;background:#e8ecf1;border-radius:4px;overflow:hidden;min-width:60px}
+  .prog-fill{height:100%;border-radius:4px}.fg-green{background:var(--success)}.fg-blue{background:var(--primary-light)}.fg-amber{background:var(--accent-amber)}.fg-red{background:var(--accent)}
+  .hbar{margin-bottom:8px}.hbar .row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
+  .hbar .lbl{font-weight:600}.hbar .track{height:20px;background:#e8ecf1;border-radius:4px;overflow:hidden;position:relative}
+  .hbar .fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:10px;font-weight:700;color:#fff}
+  .nesting-list .n-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #edf1f5;font-size:13px}
+  .n-item .dept2{font-size:11px;color:var(--text-muted)}
+  .alert-banner{background:#fef5f5;border:1px solid #f5c6cb;border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px}
+  .alert-banner strong{color:var(--accent)}
+  .trend-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 0}
+  .trend-bar{flex:1;background:var(--primary-light);border-radius:4px 4px 0 0;position:relative;min-width:24px}
+  .trend-bar .val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;color:var(--text-muted)}
+  .trend-labels{display:flex;gap:6px;font-size:9px;color:var(--text-muted)}.trend-labels span{flex:1;text-align:center}
+  .btn{padding:7px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+  .btn-primary{background:var(--primary-light);color:#fff}.btn-primary:hover{background:#2471a3}
+  .btn-outline{background:#fff;color:var(--primary-light);border:1px solid var(--border)}.btn-outline:hover{background:#f0f3f7}
+  .qtr-card{background:var(--card-bg);border-radius:var(--radius-sm);padding:10px 14px;box-shadow:var(--shadow);text-align:center}
+  .qtr-card .q-num{font-size:20px;font-weight:700}.qtr-card.current{border:2px solid #2980b9}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">NC Hub <span>| Nursing Administration Console</span></div>
+  <div class="user-area">
+    <span>&#x1f3e5; Dir. of Nursing — Dr. Tan Siew Hoon</span>
+    <span class="badge">Org-Wide Access</span>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="icon icon-blue">&#x1f465;</div><div class="info"><div class="num">2,487</div><div class="label">Total Nurses</div><div class="change change-up">&#x2191; 142 vs last quarter</div></div></div>
+    <div class="kpi-card"><div class="icon icon-green">&#x1f4ca;</div><div class="info"><div class="num">74<span style="font-size:14px">%</span></div><div class="label">Org Competency Coverage</div><div class="change change-up">&#x2191; 3% vs last quarter</div></div></div>
+    <div class="kpi-card"><div class="icon icon-red">&#x26a0;&#xfe0f;</div><div class="info"><div class="num">86</div><div class="label">Certs Expired / &le;30 Days</div><div class="change change-down">&#x2191; 12 vs last quarter</div></div></div>
+    <div class="kpi-card"><div class="icon icon-amber">&#x1f4cb;</div><div class="info"><div class="num">341</div><div class="label">Pending Verifications</div><div class="change change-down">&#x2191; 28 vs last quarter</div></div></div>
+    <div class="kpi-card"><div class="icon icon-purple">&#x1f3e5;</div><div class="info"><div class="num">127</div><div class="label">Nesting Nurses</div><div class="change" style="color:var(--text-muted)">Across 4 NUHS sites</div></div></div>
+  </div>
+
+  <!-- Quarterly Trend -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:4px">
+    <div class="qtr-card"><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase">Q1 Coverage</div><div class="q-num" style="color:var(--primary-light)">71%</div><div style="font-size:10px;color:var(--text-muted)">Jan – Mar</div></div>
+    <div class="qtr-card"><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase">Q2 Coverage</div><div class="q-num" style="color:var(--primary-light)">73%</div><div style="font-size:10px;color:var(--text-muted)">Apr – Jun</div></div>
+    <div class="qtr-card current"><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase">Q3 (Current)</div><div class="q-num" style="color:var(--success)">74%</div><div style="font-size:10px;color:var(--success)">Jul – Sep</div></div>
+    <div class="qtr-card"><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase">Q4 Forecast</div><div class="q-num" style="color:#8e44ad">76%</div><div style="font-size:10px;color:var(--text-muted)">Oct – Dec</div></div>
+    <div class="qtr-card"><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase">YoY Change</div><div class="q-num" style="color:var(--success)">&#x2191; 5%</div><div style="font-size:10px;color:var(--text-muted)">vs 2025: 69%</div></div>
+  </div>
+
+  <!-- Alert Banner -->
+  <div class="alert-banner">
+    <span style="font-size:20px">&#x26a0;&#xfe0f;</span>
+    <div><strong>Compliance Alert:</strong> ICU has 14 nurses with expired BLS. Paediatrics coverage dropped 4%. Operating Theatre has 5 pending SNB renewals. <button class="btn btn-outline" style="margin-left:12px;font-size:11px;padding:4px 10px">View All</button></div>
+  </div>
+
+  <!-- Row 1: Department Overview + Nesting -->
+  <div class="grid-2-1">
+    <div class="card">
+      <div class="card-header"><h3>&#x1f3e5; Department Competency Overview</h3><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">&#x1f4e5; Export</button></div>
+      <div class="card-body" style="padding:0"><div class="table-wrap"><table><thead><tr><th>Department</th><th>Nurses</th><th>Avg Prof</th><th>Coverage</th><th>BLS</th><th>Expiring</th><th>Compliance</th><th>Trend</th></tr></thead><tbody id="deptTableBody"></tbody></table></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>&#x1f504; Nesting Placements</h3><span class="pill pill-blue">127 Nurses</span></div>
+      <div class="card-body"><div class="nesting-list" id="nestingList"></div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)"><strong>TGCH nesting nurses hosted at:</strong> NUH · Ng Teng Fong · Alexandra · Jurong Community</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Certification + Trend -->
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><h3>&#x1f4dc; Certification Compliance</h3></div><div class="card-body" id="certCompliance"></div></div>
+    <div class="card"><div class="card-header"><h3>&#x1f4c8; Org Competency Trend (6 Months)</h3></div><div class="card-body" id="competencyTrend"></div></div>
+  </div>
+
+  <!-- Row 3: Workforce Planning -->
+  <div class="card">
+    <div class="card-header"><h3>&#x1f4cb; Workforce Competency Distribution &amp; Planning</h3><button class="btn btn-primary" style="font-size:12px;padding:5px 14px">&#x1f4e5; Full Report</button></div>
+    <div class="card-body"><div class="grid-3" id="workforceGrid"></div></div>
+  </div>
+
+  <!-- Row 4: Audit Log -->
+  <div class="card">
+    <div class="card-header"><h3>&#x1f50d; Recent Compliance Events</h3></div>
+    <div class="card-body" style="padding:0"><div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Event</th><th>Nurse</th><th>Department</th><th>Detail</th><th>Status</th></tr></thead><tbody id="auditTableBody"></tbody></table></div></div>
+  </div>
+
+</div>
+
+<script>
+// Department overview
+(function(){
+  const depts=[
+    {name:"ICU",nurses:320,avg:3.2,cov:78,bls:94,exp:14,comp:92,trend:"up2"},
+    {name:"General Ward",nurses:890,avg:2.9,cov:72,bls:91,exp:22,comp:87,trend:"flat"},
+    {name:"Paediatrics",nurses:245,avg:3.0,cov:74,bls:89,exp:18,comp:85,trend:"down4"},
+    {name:"A&E",nurses:412,avg:3.5,cov:82,bls:97,exp:8,comp:95,trend:"up1"},
+    {name:"Operating Theatre",nurses:285,avg:3.3,cov:80,bls:93,exp:10,comp:91,trend:"flat"},
+    {name:"Community Health",nurses:208,avg:2.6,cov:68,bls:85,exp:9,comp:82,trend:"up3"},
+    {name:"Nesting (NUHS-wide)",nurses:127,avg:2.2,cov:58,bls:78,exp:5,comp:72,trend:"up5"},
+  ];
+  const trendLabels={up2:"\u2191 +2%",up1:"\u2191 +1%",up3:"\u2191 +3%",up5:"\u2191 +5%",flat:"\u2192 0%",down4:"\u2193 -4%"};
+  const trendColors={up2:"var(--success)",up1:"var(--success)",up3:"var(--success)",up5:"var(--success)",flat:"var(--text-muted)",down4:"var(--accent)"};
+  let h="";
+  depts.forEach(d=>{
+    const bad=d.comp<85||d.exp>10;
+    h+='<tr class="'+(bad?'row-bad':'')+'"><td><strong>'+d.name+'</strong></td><td>'+d.nurses+'</td>';
+    h+='<td><span class="pill '+(d.avg>=3?'pill-green':d.avg>=2.5?'pill-amber':'pill-red')+'">'+d.avg.toFixed(1)+' / 4.0</span></td>';
+    h+='<td>'+d.cov+'%<div class="prog-bar" style="margin-top:3px"><div class="prog-fill '+(d.cov>=75?'fg-green':d.cov>=65?'fg-amber':'fg-red')+'" style="width:'+d.cov+'%"></div></div></td>';
+    h+='<td style="color:'+(d.bls>=90?'var(--success)':'var(--accent)')+'">'+d.bls+'%</td>';
+    h+='<td style="color:'+(d.exp>10?'var(--accent)':'var(--text-muted)')+';font-weight:'+(d.exp>10?'700':'400')+'">'+d.exp+'</td>';
+    h+='<td><span class="pill '+(d.comp>=90?'pill-green':d.comp>=80?'pill-amber':'pill-red')+'">'+d.comp+'%</span></td>';
+    h+='<td style="color:'+trendColors[d.trend]+'">'+trendLabels[d.trend]+'</td></tr>';
+  });
+  document.getElementById("deptTableBody").innerHTML=h;
+})();
+
+// Nesting
+(function(){
+  const sites=[
+    {name:"NUH \u2014 Medical ICU",count:38,prog:"72%",mentor:"Sr. Nurse Mgr. Tan",start:"Mar 2026"},
+    {name:"Ng Teng Fong \u2014 General Ward",count:31,prog:"85%",mentor:"Nurse Clin. Wong",start:"Jan 2026"},
+    {name:"Alexandra \u2014 A&E",count:22,prog:"60%",mentor:"Sr. Nurse Mgr. Lim",start:"Apr 2026"},
+    {name:"Jurong Community \u2014 Geriatrics",count:18,prog:"90%",mentor:"Nurse Clin. Chen",start:"Dec 2025"},
+    {name:"NUH \u2014 Operating Theatre",count:12,prog:"55%",mentor:"APN Dr. Goh",start:"May 2026"},
+    {name:"Ng Teng Fong \u2014 Paediatrics",count:6,prog:"78%",mentor:"Nurse Clin. Rajendran",start:"Feb 2026"},
+  ];
+  let h="";
+  sites.forEach(s=>{
+    h+='<div class="n-item"><span style="font-size:18px">\ud83c\udfe5</span><div style="flex:1"><strong>'+s.name+'</strong><div class="dept2">'+s.count+' nurses · Mentor: '+s.mentor+' · '+s.start+'</div><div class="prog-bar" style="margin-top:4px"><div class="prog-fill fg-blue" style="width:'+s.prog+'"></div></div></div><span style="font-weight:700;font-size:14px;color:var(--primary-light);flex-shrink:0">'+s.prog+'</span></div>';
+  });
+  document.getElementById("nestingList").innerHTML=h;
+})();
+
+// Certification compliance
+(function(){
+  const certs=[
+    {name:"BLS / Resuscitation",pct:92,c:"#27ae60"},
+    {name:"ACLS",pct:78,c:"#f39c12"},
+    {name:"Medication Safety",pct:88,c:"#27ae60"},
+    {name:"Infection Control",pct:95,c:"#27ae60"},
+    {name:"IV Therapy Certification",pct:83,c:"#2980b9"},
+    {name:"SNB Registration",pct:99,c:"#27ae60"},
+    {name:"Wound Care Certification",pct:76,c:"#f39c12"},
+  ];
+  let h="";
+  certs.forEach(c=>{h+='<div class="hbar"><div class="row"><span class="lbl">'+c.name+'</span><span style="font-weight:700">'+c.pct+'%</span></div><div class="track"><div class="fill" style="width:'+c.pct+'%;background:'+c.c+'">'+(c.pct>=90?'':c.pct+'%')+'</div></div></div>';});
+  document.getElementById("certCompliance").innerHTML=h;
+})();
+
+// Competency trend
+(function(){
+  const months=["Mar","Apr","May","Jun","Jul","Aug"];
+  const vals=[68,70,71,73,72,74];
+  let h='<div class="trend-bars">';
+  vals.forEach(v=>{h+='<div class="trend-bar" style="height:'+(v/80*120)+'px"><span class="val">'+v+'%</span></div>';});
+  h+='</div><div class="trend-labels">';
+  months.forEach(m=>{h+='<span>'+m+'</span>';});
+  h+='</div><div style="font-size:12px;color:var(--text-muted);margin-top:8px;text-align:center">Overall organisation competency coverage — steady upward trend</div>';
+  document.getElementById("competencyTrend").innerHTML=h;
+})();
+
+// Workforce distribution
+(function(){
+  const sections=[
+    {label:"Role Distribution",items:[
+      {l:"Staff Nurse",v:1240,c:"#2980b9"},{l:"Senior Staff Nurse",v:820,c:"#27ae60"},{l:"Nurse Clinician",v:310,c:"#8e44ad"},{l:"APN",v:117,c:"#e67e22"}
+    ]},
+    {label:"Proficiency Distribution",items:[
+      {l:"Expert (L4)",v:290,c:"#27ae60"},{l:"Proficient (L3)",v:720,c:"#2980b9"},{l:"Competent (L2)",v:980,c:"#f39c12"},{l:"Beginner / Novice",v:497,c:"#e74c3c"}
+    ]},
+    {label:"Training Completion",items:[
+      {l:"Mandatory Courses",v:91,c:"#27ae60"},{l:"Elective Courses",v:64,c:"#f39c12"},{l:"Cert Renewals",v:88,c:"#2980b9"},{l:"New Hire Onboarding",v:76,c:"#8e44ad"}
+    ]},
+  ];
+  let h="";
+  sections.forEach(sec=>{
+    const tot=sec.items.reduce((s,i)=>s+i.v,0);
+    h+='<div><div style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700;margin-bottom:8px">'+sec.label+'</div>';
+    sec.items.forEach(it=>{
+      const pct=Math.round(it.v/tot*100);
+      h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px"><span style="width:135px">'+it.l+'</span><span style="font-weight:700;width:36px;text-align:right">'+it.v+'</span><div class="prog-bar" style="flex:1"><div class="prog-fill" style="width:'+pct+'%;background:'+it.c+'"></div></div></div>';
+    });
+  });
+  document.getElementById("workforceGrid").innerHTML=h;
+})();
+
+// Audit log
+(function(){
+  const events=[
+    {t:"12 Aug 2026 09:45",ev:"Certification Expired",n:"Tan Wei Jie",d:"ICU",det:"BLS Provider cert expired (was valid until 10 Aug 2026)",s:"Overdue",sc:"pill-red"},
+    {t:"12 Aug 2026 08:30",ev:"Competency Verified",n:"Goh Li Ting",d:"General Ward",det:"Medication Admin verified by Preceptor — now Proficient",s:"Resolved",sc:"pill-green"},
+    {t:"11 Aug 2026 16:15",ev:"IDP Milestone Missed",n:"Muhammad Hafiz",d:"Paediatrics",det:"Q2 IDP review not completed by deadline",s:"Escalated",sc:"pill-amber"},
+    {t:"11 Aug 2026 14:00",ev:"Nesting Progress",n:"Brandon Tan",d:"Nesting (NUH)",det:"Phase 2 completed — moved to Phase 3",s:"In Progress",sc:"pill-blue"},
+    {t:"11 Aug 2026 10:20",ev:"Course Completed",n:"Priya Rajendran",d:"A&E",det:"ACLS Provider Course (eLearn) — awaiting verification",s:"Pending",sc:"pill-amber"},
+    {t:"10 Aug 2026 15:45",ev:"Certification Renewed",n:"Siti Aisyah",d:"ICU",det:"SNB Practising Certificate renewed until Aug 2027",s:"Resolved",sc:"pill-green"},
+    {t:"10 Aug 2026 11:00",ev:"Compliance Flag",n:"Ethan Low",d:"OT",det:"Wound Care cert expired — 3 pending surgeries this week",s:"Critical",sc:"pill-red"},
+    {t:"09 Aug 2026 17:30",ev:"Preceptor Sign-off",n:"Amirah Hassan",d:"Comm Health",det:"IV Therapy competency achieved — Preceptor: Sr. Nurse Mgr. Lim",s:"Resolved",sc:"pill-green"},
+  ];
+  let h="";
+  events.forEach(e=>{h+='<tr><td>'+e.t+'</td><td><strong>'+e.ev+'</strong></td><td>'+e.n+'</td><td>'+e.d+'</td><td style="font-size:12px">'+e.det+'</td><td><span class="pill '+e.sc+'">'+e.s+'</span></td></tr>';});
+  document.getElementById("auditTableBody").innerHTML=h;
+})();
+</script>
+</body>
+</html>
